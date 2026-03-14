@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Quiet Field — A Book</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --soil: #2b1d0e;
+      --earth: #4a3520;
+      --wheat: #c8a96e;
+      --straw: #e8d5a3;
+      --sage: #7a8c6e;
+      --fog: #f2ede4;
+      --ink: #1a1208;
+      --cream: #faf6ee;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--soil);
+      overflow-x: hidden;
+    }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 0 3rem;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    nav.scrolled {
+      background: var(--ink);
+      box-shadow: 0 2px 30px rgba(0,0,0,0.3);
+    }
+
+    .nav-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      color: var(--cream);
+      text-decoration: none;
+      opacity: 0.95;
+      z-index: 1001;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cream);
+      text-decoration: none;
+      position: relative;
+      padding-bottom: 3px;
+      opacity: 0.85;
+      transition: opacity 0.3s;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--wheat);
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .nav-links a:hover { opacity: 1; }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* Buy button in nav */
+    .nav-buy-btn {
+      background: var(--wheat) !important;
+      color: var(--ink) !important;
+      padding: 0.45rem 1.1rem !important;
+      opacity: 1 !important;
+      transition: background 0.3s !important;
+    }
+    .nav-buy-btn::after { display: none !important; }
+    .nav-buy-btn:hover { background: var(--straw) !important; }
+
+    /* Drawer buy link */
+    .drawer-buy {
+      color: var(--wheat) !important;
+      font-size: 1.6rem !important;
+    }
+
+    /* Hamburger */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 40px; height: 40px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      z-index: 1001;
+      gap: 5px;
+      padding: 4px;
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 22px; height: 1.5px;
+      background: var(--cream);
+      transition: transform 0.35s ease, opacity 0.25s ease;
+      transform-origin: center;
+    }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* Mobile drawer */
+    .nav-drawer {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--ink);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .nav-drawer.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .nav-drawer a {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--straw);
+      text-decoration: none;
+      position: relative;
+      padding-bottom: 4px;
+      transition: color 0.3s;
+    }
+    .nav-drawer a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--wheat);
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .nav-drawer a:hover { color: var(--wheat); }
+    .nav-drawer a:hover::after { width: 100%; }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background: var(--soil);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 70% 50%, rgba(200,169,110,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse at 20% 80%, rgba(122,140,110,0.1) 0%, transparent 50%),
+        linear-gradient(160deg, #1a1208 0%, #2b1d0e 40%, #3d2a15 100%);
+    }
+
+    .grain {
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 8vw;
+      max-width: 1400px;
+      width: 100%;
+    }
+
+    .hero-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--wheat);
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(4rem, 9vw, 10rem);
+      font-weight: 900;
+      line-height: 0.92;
+      color: var(--straw);
+      margin-bottom: 0.3em;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.4s forwards;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--wheat);
+    }
+
+    .hero-subtitle {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      color: var(--sage);
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.6s forwards;
+    }
+
+    .hero-desc {
+      max-width: 480px;
+      font-size: 1rem;
+      line-height: 1.75;
+      color: rgba(242,237,228,0.65);
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.8s forwards;
+    }
+
+    .hero-cta {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: var(--wheat);
+      padding: 1rem 2.5rem;
+      text-decoration: none;
+      transition: background 0.3s, transform 0.3s;
+      opacity: 0;
+      animation: fadeUp 0.9s 1s forwards;
+    }
+
+    .hero-cta:hover {
+      background: var(--straw);
+      transform: translateY(-2px);
+    }
+
+    .hero-aside {
+      position: absolute;
+      right: 8vw;
+      top: 50%;
+      transform: translateY(-50%);
+      text-align: right;
+      opacity: 0;
+      animation: fadeUp 1s 1.2s forwards;
+    }
+
+    .hero-aside-line {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: rgba(200,169,110,0.5);
+      line-height: 2.2;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeUp 1s 1.5s forwards;
+    }
+
+    .hero-scroll span {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(200,169,110,0.5);
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--wheat), transparent);
+      animation: scrollPulse 2s infinite;
+    }
+
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+
+    /* ─── SECTION BASE ─── */
+    section {
+      padding: 8rem 8vw;
+    }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      max-width: 60px;
+      height: 1px;
+      background: var(--sage);
+    }
+
+    /* ─── ABOUT SECTION ─── */
+    #about {
+      background: var(--fog);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+
+    .about-text h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 4vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--soil);
+      margin-bottom: 1.5rem;
+    }
+
+    .about-text h2 em { font-style: italic; color: var(--earth); }
+
+    .about-text p {
+      font-size: 1rem;
+      line-height: 1.9;
+      color: var(--earth);
+      margin-bottom: 1.2rem;
+    }
+
+    .about-visual {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .book-cover-img {
+      width: 100%;
+      max-width: 320px;
+      display: block;
+      margin: 0 auto;
+      box-shadow: 24px 28px 60px rgba(43,29,14,0.35), -4px -4px 16px rgba(200,169,110,0.08);
+      border-radius: 2px;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+    .book-cover-img:hover {
+      transform: translateY(-6px) rotate(-1deg);
+      box-shadow: 30px 38px 70px rgba(43,29,14,0.4), -4px -4px 20px rgba(200,169,110,0.12);
+    }
+
+    .buy-book-btn {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: var(--wheat);
+      padding: 1rem 2.4rem;
+      text-decoration: none;
+      transition: background 0.3s, transform 0.25s;
+      border: none;
+      cursor: pointer;
+    }
+    .buy-book-btn:hover {
+      background: var(--straw);
+      transform: translateY(-2px);
+    }
+
+    /* ─── CHAPTERS ─── */
+    #chapters {
+      background: var(--cream);
+    }
+
+    #chapters h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      color: var(--soil);
+      margin-bottom: 3.5rem;
+    }
+
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2px;
+    }
+
+    .chapter-card {
+      background: var(--fog);
+      padding: 2.5rem 2rem;
+      border-top: 3px solid transparent;
+      transition: border-color 0.3s, transform 0.3s;
+      cursor: default;
+    }
+
+    .chapter-card:hover {
+      border-color: var(--wheat);
+      transform: translateY(-4px);
+    }
+
+    .chapter-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      color: var(--wheat);
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+
+    .chapter-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--soil);
+      line-height: 1.2;
+      margin-bottom: 0.8rem;
+    }
+
+    .chapter-desc {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: var(--earth);
+    }
+
+    /* ─── QUOTE ─── */
+    #quote {
+      background: var(--soil);
+      text-align: center;
+      padding: 7rem 8vw;
+    }
+
+    #quote blockquote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+      color: var(--straw);
+      max-width: 800px;
+      margin: 0 auto 2rem;
+      line-height: 1.5;
+    }
+
+    #quote cite {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--wheat);
+      font-style: normal;
+    }
+
+    /* ─── AUTHOR ─── */
+    #author {
+      background: var(--fog);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+
+    .author-img {
+      width: 100%;
+      max-width: 380px;
+      aspect-ratio: 3/4;
+      background: linear-gradient(135deg, var(--earth) 0%, var(--soil) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .author-img::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, rgba(43,29,14,0.7));
+    }
+
+    .author-img-label {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 1.5rem;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--straw);
+    }
+
+    .author-text h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 3.5vw, 2.8rem);
+      color: var(--soil);
+      margin-bottom: 1.5rem;
+    }
+
+    .author-text p {
+      font-size: 1rem;
+      line-height: 1.9;
+      color: var(--earth);
+      margin-bottom: 1.2rem;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--ink);
+      padding: 3.5rem 8vw 2rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2.5rem 4rem;
+      align-items: start;
+      flex-wrap: wrap;
+    }
+
+    .footer-left {}
+
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--straw);
+      margin-bottom: 1.2rem;
+    }
+    .footer-brand em { color: var(--wheat); }
+
+    .footer-contact {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .footer-contact-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      color: rgba(200,169,110,0.75);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-contact-item:hover { color: var(--wheat); }
+    .footer-contact-item svg { flex-shrink: 0; opacity: 0.7; }
+
+    .footer-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: flex-end;
+      height: 100%;
+      padding-top: 0.4rem;
+    }
+
+    .footer-copy {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.12em;
+      color: rgba(200,169,110,0.3);
+      text-transform: uppercase;
+      text-align: right;
+      line-height: 1.8;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (max-width: 768px) {
+      #about, #author { grid-template-columns: 1fr; gap: 3rem; }
+      .hero-aside { display: none; }
+      nav { padding: 0 1.2rem; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      .nav-drawer { display: flex; }
+
+      section { padding: 5rem 6vw; }
+      .hero-title { font-size: clamp(3.2rem, 14vw, 5rem); }
+      .hero-subtitle { font-size: 1rem; }
+      .hero-content { padding: 0 6vw; }
+      #about { padding: 5rem 6vw; }
+      .book-cover-img { max-width: 220px; }
+      .chapters-grid { grid-template-columns: 1fr; gap: 2px; }
+      #quote { padding: 5rem 6vw; }
+      #quote blockquote { font-size: 1.2rem; }
+      footer { padding: 3rem 6vw 2rem; grid-template-columns: 1fr; }
+      .footer-right { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE DRAWER -->
+  <div class="nav-drawer" id="navDrawer">
+    <a href="read.html" onclick="closeDrawer()">Read a Little</a>
+    <a href="future.html" onclick="closeDrawer()">The Future</a>
+    <a href="about.html" onclick="closeDrawer()">About</a>
+    <a href="checkout.html" onclick="closeDrawer()" class="drawer-buy">Buy the Book</a>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav id="navbar">
+    <a href="index.html" class="nav-brand">The Quiet Field</a>
+    <ul class="nav-links">
+      <li><a href="read.html">Read a Little</a></li>
+      <li><a href="future.html">The Future</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="checkout.html" class="nav-buy-btn">Buy the Book</a></li>
+    </ul>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="grain"></div>
+    <div class="hero-content">
+      <p class="hero-label">A landmark work in agricultural studies</p>
+      <h1 class="hero-title">The<br><em>Quiet</em><br>Field</h1>
+      <p class="hero-subtitle">A Complete History of Agriculture and Human Civilization</p>
+      <p class="hero-desc">From the first seeds pressed into Mesopotamian soil to the precision robotics of modern farming — an unprecedented journey through ten thousand years of how we feed the world.</p>
+      <a href="read.html" class="hero-cta">Read a Little Bit →</a>
+    </div>
+    <div class="hero-aside">
+      <p class="hero-aside-line">Part One: Origins</p>
+      <p class="hero-aside-line">Part Two: Innovations</p>
+      <p class="hero-aside-line">Part Three: The Future</p>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-text reveal">
+      <p class="section-label">About the Book</p>
+      <h2>An <em>intimate</em> reckoning with the land that feeds us</h2>
+      <p>The Quiet Field is a sweeping study of agricultural history, combining archival research, fieldwork across six continents, and interviews with farmers, scientists, and policymakers.</p>
+      <p>It asks the questions that shape our survival: How did agriculture transform human civilization? What breakthroughs enabled billions to thrive? And what comes next, as climate and technology reshape the very idea of farming?</p>
+      <p>Hailed as "essential reading for our time," this book is a gift to every reader who has wondered about the invisible labor behind every meal.</p>
+    </div>
+    <div class="about-visual reveal">
+      <img src="Book_Cover.jpeg" alt="The Quiet Field — Book Cover" class="book-cover-img"/>
+      <a href="checkout.html" class="buy-book-btn">Buy the Book →</a>
+    </div>
+  </section>
+
+  <!-- CHAPTERS -->
+  <section id="chapters">
+    <p class="section-label reveal">Inside the Book</p>
+    <h2 class="reveal">Everything you need. <em>One book.</em></h2>
+    <div class="chapters-grid">
+      <div class="chapter-card reveal">
+        <div class="chapter-num">Feature 01</div>
+        <div class="chapter-name">Full Syllabus Coverage</div>
+        <div class="chapter-desc">Every topic from the official agriculture syllabus — explained clearly, completely, and in the right depth for exam success.</div>
+      </div>
+      <div class="chapter-card reveal">
+        <div class="chapter-num">Feature 02</div>
+        <div class="chapter-name">MCQ, Written & Viva Preparation</div>
+        <div class="chapter-desc">Hundreds of MCQs, structured written answer guides, and viva questions with model answers — all three formats covered under one roof.</div>
+      </div>
+      <div class="chapter-card reveal">
+        <div class="chapter-num">Feature 03</div>
+        <div class="chapter-name">Previous Syllabus Analysis</div>
+        <div class="chapter-desc">A thorough breakdown of past exam patterns and frequently asked questions, so you know exactly where to focus your preparation.</div>
+      </div>
+      <div class="chapter-card reveal">
+        <div class="chapter-num">Feature 04</div>
+        <div class="chapter-name">Lesson Summary Notes & Smart Techniques</div>
+        <div class="chapter-desc">Concise chapter summaries, memory shortcuts, and smart study techniques designed to help you learn faster and retain longer.</div>
+      </div>
+      <div class="chapter-card reveal">
+        <div class="chapter-num">Feature 05</div>
+        <div class="chapter-name">Model Tests for Practice</div>
+        <div class="chapter-desc">Full-length model tests mirroring real exam conditions — practice, assess, and sharpen your confidence before the big day.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOTE -->
+  <section id="quote">
+    <blockquote class="reveal">"Every civilisation is, at its core, an agricultural experiment. The Quiet Field reminds us that the greatest revolution in human history began not with a weapon or a wheel, but with a handful of grain."</blockquote>
+    <cite class="reveal">— From the Introduction</cite>
+  </section>
+
+  <!-- AUTHOR -->
+  <section id="author">
+    <div class="author-img reveal">
+      <img src="Author.jpeg" alt="কৃষিবিদ মো: ইমরান হোসেন" style="width:100%;height:100%;object-fit:cover;display:block;"/>
+      <div class="author-img-label">কৃষিবিদ মো: ইমরান হোসেন</div>
+    </div>
+    <div class="author-text reveal">
+      <p class="section-label">The Author</p>
+      <h2>কৃষিবিদ মো: ইমরান হোসেন</h2>
+      <p>কৃষিবিদ মো: ইমরান হোসেন একজন অভিজ্ঞ কৃষি শিক্ষক এবং আদমজী ক্যান্টনমেন্ট কলেজের কৃষি বিভাগের বিভাগীয় প্রধান ও প্রভাষক। তিনি দীর্ঘ বছর ধরে শিক্ষার্থীদের কৃষি বিজ্ঞানের জটিল বিষয়গুলো সহজ ও প্রাঞ্জলভাবে উপস্থাপন করে আসছেন।</p>
+      <p>তাঁর পাঠদান পদ্ধতি সম্পূর্ণ পরীক্ষামুখী — MCQ, লিখিত ও ভাইভা সবক্ষেত্রে শিক্ষার্থীদের প্রস্তুত করতে তিনি বিশেষভাবে পারদর্শী। এনটিআরসিএ, বিসিএস ও কলেজ শিক্ষক নিয়োগ পরীক্ষার প্রার্থীদের মধ্যে তাঁর নোট ও গাইড অত্যন্ত জনপ্রিয়।</p>
+      <p><em>এগ্রি মাস্টার</em> হলো তাঁর সেই বছরের অভিজ্ঞতা ও পরিশ্রমের ফসল — একটি পূর্ণাঙ্গ গাইড যা প্রতিটি কৃষি পরীক্ষার্থীর নির্ভরযোগ্য সঙ্গী হওয়ার জন্য তৈরি।</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">
+      <div class="footer-brand">এগ্রি <em>মাস্টার</em></div>
+      <div class="footer-contact">
+        <a href="tel:01737940688" class="footer-contact-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.5 2 2 0 0 1 3.6 1.37h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16.92z"/></svg>
+          01737940688
+        </a>
+        <a href="https://facebook.com/groups/426078837022808/" target="_blank" rel="noopener" class="footer-contact-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          Facebook Group
+        </a>
+      </div>
+    </div>
+    <div class="footer-right">
+      <div class="footer-copy">© 2025 কৃষিবিদ মো: ইমরান হোসেন<br>Adamjee Cantonment College</div>
+    </div>
+  </footer>
+
+  <script>
+    // ── Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // ── Hamburger menu
+    const hamburger = document.getElementById('hamburger');
+    const drawer = document.getElementById('navDrawer');
+    function closeDrawer() {
+      hamburger.classList.remove('open');
+      drawer.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    hamburger.addEventListener('click', () => {
+      const isOpen = hamburger.classList.toggle('open');
+      drawer.classList.toggle('open', isOpen);
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    });
+
+    // ── Scroll reveal
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, 100);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

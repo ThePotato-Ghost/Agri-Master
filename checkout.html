@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Checkout — The Quiet Field</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --soil: #2b1d0e; --earth: #4a3520; --wheat: #c8a96e;
+      --straw: #e8d5a3; --sage: #7a8c6e; --fog: #f2ede4;
+      --ink: #1a1208; --cream: #faf6ee;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--fog); color: var(--soil); min-height: 100vh; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 0 3rem; height: 70px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--ink);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+    .nav-brand { font-family: 'Playfair Display', serif; font-size: 1rem; font-style: italic; color: var(--cream); text-decoration: none; opacity: 0.95; z-index: 1001; }
+    .nav-links { display: flex; align-items: center; gap: 2.5rem; list-style: none; }
+    .nav-links a { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cream); text-decoration: none; position: relative; padding-bottom: 3px; opacity: 0.75; transition: opacity 0.3s; }
+    .nav-links a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: var(--wheat); transition: width 0.35s cubic-bezier(0.4,0,0.2,1); }
+    .nav-links a:hover { opacity: 1; }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-hamburger { display: none; flex-direction: column; justify-content: center; align-items: center; width: 40px; height: 40px; background: none; border: none; cursor: pointer; z-index: 1001; gap: 5px; padding: 4px; }
+    .nav-hamburger span { display: block; width: 22px; height: 1.5px; background: var(--cream); transition: transform 0.35s ease, opacity 0.25s ease; transform-origin: center; }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+    .nav-drawer { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--ink); z-index: 999; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+    .nav-drawer.open { opacity: 1; pointer-events: all; }
+    .nav-drawer a { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--straw); text-decoration: none; position: relative; padding-bottom: 4px; transition: color 0.3s; }
+    .nav-drawer a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: var(--wheat); transition: width 0.35s cubic-bezier(0.4,0,0.2,1); }
+    .nav-drawer a:hover { color: var(--wheat); }
+    .nav-drawer a:hover::after { width: 100%; }
+
+    /* ── PAGE LAYOUT ── */
+    .checkout-page {
+      padding-top: 70px;
+      min-height: 100vh;
+    }
+
+    .checkout-header {
+      background: var(--soil);
+      padding: 3.5rem 6vw 3rem;
+    }
+    .checkout-header-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--wheat);
+      margin-bottom: 0.6rem;
+    }
+    .checkout-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      color: var(--straw);
+      line-height: 1.1;
+    }
+    .checkout-header h1 em { font-style: italic; color: var(--wheat); }
+
+    .checkout-body {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 0;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 3rem 4vw;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    /* ── BILLING FORM ── */
+    .billing-card {
+      background: #fff;
+      border: 1px solid rgba(74,53,32,0.1);
+    }
+
+    .card-header {
+      padding: 1.8rem 2rem 1.2rem;
+      border-bottom: 1px solid rgba(74,53,32,0.08);
+    }
+    .card-header h2 {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--earth);
+    }
+
+    .card-body { padding: 2rem; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+    .form-group {
+      margin-bottom: 1.4rem;
+    }
+    .form-group label {
+      display: block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--earth);
+      margin-bottom: 0.5rem;
+    }
+    .form-group label .req { color: var(--wheat); margin-left: 2px; }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: var(--fog);
+      border: 1px solid rgba(74,53,32,0.15);
+      border-radius: 0;
+      padding: 0.8rem 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      color: var(--soil);
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      appearance: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--wheat);
+      box-shadow: 0 0 0 3px rgba(200,169,110,0.12);
+      background: #fff;
+    }
+    .form-group input.error,
+    .form-group select.error,
+    .form-group textarea.error {
+      border-color: #c0392b;
+      background: #fff5f5;
+    }
+    .form-group textarea { resize: vertical; min-height: 90px; }
+    .form-group select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%234a3520'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.5rem;
+      cursor: pointer;
+    }
+    .field-error {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      color: #c0392b;
+      margin-top: 0.3rem;
+      display: none;
+    }
+    .field-error.show { display: block; }
+
+    .cod-notice {
+      background: rgba(122,140,110,0.12);
+      border-left: 3px solid var(--sage);
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.4rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+    }
+    .cod-notice svg { flex-shrink: 0; margin-top: 2px; }
+    .cod-notice p {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--earth);
+      line-height: 1.6;
+    }
+    .cod-notice strong { color: var(--soil); }
+
+    /* ── ORDER SUMMARY ── */
+    .order-card {
+      background: #fff;
+      border: 1px solid rgba(74,53,32,0.1);
+      position: sticky;
+      top: 90px;
+    }
+
+    .order-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .order-table thead th {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--earth);
+      padding: 1.4rem 2rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(74,53,32,0.1);
+    }
+    .order-table thead th:last-child { text-align: right; }
+    .order-table tbody td {
+      padding: 1.2rem 2rem;
+      font-size: 0.9rem;
+      color: var(--soil);
+      border-bottom: 1px solid rgba(74,53,32,0.06);
+      vertical-align: top;
+    }
+    .order-table tbody td:last-child { text-align: right; font-weight: 500; }
+    .product-name { font-weight: 500; color: var(--soil); line-height: 1.4; }
+    .product-meta { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; color: var(--sage); margin-top: 0.25rem; }
+
+    .order-totals { padding: 0 2rem; }
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid rgba(74,53,32,0.06);
+      font-size: 0.9rem;
+      color: var(--earth);
+    }
+    .totals-row:last-child { border: none; }
+    .totals-row.total-final {
+      padding: 1.2rem 0;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--soil);
+    }
+    .totals-row .amount { font-weight: 600; color: var(--soil); }
+    .totals-row.total-final .amount { color: var(--wheat); font-size: 1.3rem; }
+    .shipping-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      color: var(--sage);
+      background: rgba(122,140,110,0.1);
+      padding: 0.15rem 0.5rem;
+      margin-left: 0.5rem;
+    }
+
+    .place-order-btn {
+      display: block;
+      width: calc(100% - 4rem);
+      margin: 1.5rem 2rem 2rem;
+      background: var(--wheat);
+      color: var(--ink);
+      border: none;
+      padding: 1.1rem 2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .place-order-btn:hover:not(:disabled) { background: var(--straw); transform: translateY(-1px); }
+    .place-order-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-spinner {
+      display: none;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(26,18,8,0.3);
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      position: absolute; right: 1.5rem; top: 50%; transform: translateY(-50%);
+    }
+    .place-order-btn.loading .btn-spinner { display: block; }
+    @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+    /* ── SUCCESS MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 2000;
+      background: rgba(26,18,8,0.7);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+      padding: 1.5rem;
+    }
+    .modal-overlay.show { opacity: 1; pointer-events: all; }
+    .modal {
+      background: #fff;
+      max-width: 480px; width: 100%;
+      padding: 3rem 2.5rem;
+      text-align: center;
+      transform: translateY(20px);
+      transition: transform 0.35s ease;
+    }
+    .modal-overlay.show .modal { transform: none; }
+    .modal-icon { font-size: 2.5rem; margin-bottom: 1.2rem; }
+    .modal h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--soil); margin-bottom: 0.8rem; }
+    .modal h2 em { font-style: italic; color: var(--earth); }
+    .modal p { font-size: 0.92rem; line-height: 1.7; color: var(--earth); margin-bottom: 1.8rem; }
+    .modal-order-id { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.18em; color: var(--sage); background: var(--fog); padding: 0.5rem 1rem; display: inline-block; margin-bottom: 2rem; }
+    .modal-btn { display: inline-block; background: var(--wheat); color: var(--ink); padding: 0.9rem 2rem; text-decoration: none; font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; transition: background 0.3s; }
+    .modal-btn:hover { background: var(--straw); }
+
+    /* ── FOOTER ── */
+    footer { background: var(--ink); padding: 3rem 6vw 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
+    .footer-brand { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--straw); }
+    .footer-brand em { color: var(--wheat); }
+    .footer-copy { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; color: rgba(200,169,110,0.4); text-transform: uppercase; }
+
+    /* ── MOBILE ── */
+    @media(max-width: 768px) {
+      nav { padding: 0 1.2rem; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      .nav-drawer { display: flex; }
+
+      .checkout-header { padding: 2.5rem 5vw 2rem; }
+      .checkout-body { grid-template-columns: 1fr; padding: 1.5rem 4vw; gap: 1.5rem; }
+      .order-card { position: static; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      .card-body { padding: 1.5rem; }
+      .order-table thead th, .order-table tbody td { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .order-totals { padding: 0 1.5rem; }
+      .place-order-btn { width: calc(100% - 3rem); margin: 1.5rem 1.5rem 1.5rem; }
+      footer { flex-direction: column; align-items: flex-start; padding: 2.5rem 5vw 1.5rem; }
+    }
+    @media(max-width: 420px) {
+      .checkout-header h1 { font-size: 1.6rem; }
+      .modal { padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE DRAWER -->
+  <div class="nav-drawer" id="navDrawer">
+    <a href="origins.html" onclick="closeDrawer()">Origins</a>
+    <a href="innovations.html" onclick="closeDrawer()">Innovations</a>
+    <a href="future.html" onclick="closeDrawer()">The Future</a>
+    <a href="about.html" onclick="closeDrawer()">About</a>
+  </div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-brand">The Quiet Field</a>
+    <ul class="nav-links">
+      <li><a href="origins.html">Origins</a></li>
+      <li><a href="innovations.html">Innovations</a></li>
+      <li><a href="future.html">The Future</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- SUCCESS MODAL -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal">
+      <div class="modal-icon">🌾</div>
+      <h2>Order <em>Placed!</em></h2>
+      <p>Thank you for your order. Your copy of <em>The Quiet Field</em> will be delivered to you. Payment is due on delivery.</p>
+      <div class="modal-order-id" id="orderIdDisplay"></div>
+      <a href="index.html" class="modal-btn">Back to Home</a>
+    </div>
+  </div>
+
+  <div class="checkout-page">
+    <!-- HEADER -->
+    <div class="checkout-header">
+      <p class="checkout-header-label">Secure Checkout</p>
+      <h1>Complete Your <em>Order</em></h1>
+    </div>
+
+    <div class="checkout-body">
+
+      <!-- LEFT: BILLING FORM -->
+      <div class="billing-card">
+        <div class="card-header">
+          <h2>Delivery Details</h2>
+        </div>
+        <div class="card-body">
+
+          <div class="cod-notice">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a8c6e" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+            <p><strong>Cash on Delivery only.</strong> No payment required now — pay when your book arrives at your door.</p>
+          </div>
+
+          <div class="form-group">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="fullName" placeholder="Your full name" autocomplete="name"/>
+            <div class="field-error" id="fullName-error">Please enter your full name.</div>
+          </div>
+
+          <div class="form-group">
+            <label>Phone Number <span class="req">*</span></label>
+            <input type="tel" id="phone" placeholder="01XXXXXXXXX" autocomplete="tel"/>
+            <div class="field-error" id="phone-error">Please enter a valid phone number.</div>
+          </div>
+
+          <div class="form-group">
+            <label>Full Address <span class="req">*</span></label>
+            <input type="text" id="address" placeholder="House number and street name" autocomplete="street-address"/>
+            <div class="field-error" id="address-error">Please enter your address.</div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>District <span class="req">*</span></label>
+              <select id="district">
+                <option value="">Select district</option>
+                <option>Dhaka</option><option>Chittagong</option><option>Sylhet</option>
+                <option>Rajshahi</option><option>Khulna</option><option>Barisal</option>
+                <option>Rangpur</option><option>Mymensingh</option><option>Comilla</option>
+                <option>Narayanganj</option><option>Gazipur</option><option>Munshiganj</option>
+                <option>Narsingdi</option><option>Tangail</option><option>Manikganj</option>
+                <option>Other</option>
+              </select>
+              <div class="field-error" id="district-error">Please select your district.</div>
+            </div>
+            <div class="form-group">
+              <label>Upazila / Area</label>
+              <input type="text" id="upazila" placeholder="e.g. Dhanmondi"/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Order Notes <span style="opacity:0.5;font-size:0.55rem">(optional)</span></label>
+            <textarea id="notes" placeholder="Special delivery instructions, landmark, etc."></textarea>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RIGHT: ORDER SUMMARY -->
+      <div>
+        <div class="order-card">
+          <div class="card-header">
+            <h2>Your Order</h2>
+          </div>
+
+          <table class="order-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="product-name">The Quiet Field</div>
+                  <div class="product-meta">Hardcover Edition × 1</div>
+                </td>
+                <td>৳ 500</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="order-totals">
+            <div class="totals-row">
+              <span>Subtotal</span>
+              <span class="amount">৳ 500</span>
+            </div>
+            <div class="totals-row" id="shippingRow">
+              <span>Delivery <span class="shipping-tag" id="shippingTag">—</span></span>
+              <span class="amount" id="shippingAmt">Select district</span>
+            </div>
+            <div class="totals-row total-final">
+              <span>Total</span>
+              <span class="amount" id="totalAmt">৳ 500</span>
+            </div>
+          </div>
+
+          <button class="place-order-btn" id="placeOrderBtn" onclick="placeOrder()">
+            Place Order — Cash on Delivery
+            <div class="btn-spinner"></div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-brand">The <em>Quiet</em> Field</div>
+    <div class="footer-copy">© 2025 Dr. Eleanor Voss</div>
+  </footer>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // ─────────────────────────────────────────────
+    // 🔧 REPLACE WITH YOUR FIREBASE CONFIG
+    // (Firebase Console → Project Settings → Your Apps)
+    // ─────────────────────────────────────────────
+    const firebaseConfig = {
+      apiKey:            "YOUR_API_KEY",
+      authDomain:        "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId:         "YOUR_PROJECT_ID",
+      storageBucket:     "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId:             "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db  = getFirestore(app);
+
+    // Expose to global scope for placeOrder()
+    window._db = db;
+    window._addDoc = addDoc;
+    window._collection = collection;
+    window._serverTimestamp = serverTimestamp;
+  </script>
+
+  <script>
+    // ── Hamburger
+    const hamburger = document.getElementById('hamburger');
+    const drawer    = document.getElementById('navDrawer');
+    function closeDrawer() { hamburger.classList.remove('open'); drawer.classList.remove('open'); document.body.style.overflow = ''; }
+    hamburger.addEventListener('click', () => {
+      const isOpen = hamburger.classList.toggle('open');
+      drawer.classList.toggle('open', isOpen);
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    });
+
+    // ── Shipping calc
+    const DHAKA_INSIDE = ['Dhaka','Narayanganj','Gazipur','Narsingdi','Manikganj'];
+    const BASE_PRICE   = 500;
+    let shippingCost   = 0;
+
+    document.getElementById('district').addEventListener('change', function() {
+      const dist = this.value;
+      if (!dist) { shippingCost = 0; setShipping('—', 'Select district', BASE_PRICE); return; }
+      if (DHAKA_INSIDE.includes(dist)) {
+        shippingCost = 60;
+        setShipping('Inside Dhaka', '৳ 60', BASE_PRICE + 60);
+      } else {
+        shippingCost = 120;
+        setShipping('Outside Dhaka', '৳ 120', BASE_PRICE + 120);
+      }
+    });
+
+    function setShipping(tag, amt, total) {
+      document.getElementById('shippingTag').textContent = tag;
+      document.getElementById('shippingAmt').textContent = amt;
+      document.getElementById('totalAmt').textContent    = '৳ ' + total;
+    }
+
+    // ── Validation
+    function validate() {
+      const fields = [
+        { id: 'fullName', check: v => v.trim().length >= 2 },
+        { id: 'phone',    check: v => /^(?:\+88)?01[3-9]\d{8}$/.test(v.replace(/\s/g,'')) },
+        { id: 'address',  check: v => v.trim().length >= 5 },
+        { id: 'district', check: v => v !== '' },
+      ];
+      let valid = true;
+      fields.forEach(f => {
+        const el  = document.getElementById(f.id);
+        const err = document.getElementById(f.id + '-error');
+        if (!f.check(el.value)) {
+          el.classList.add('error');
+          if (err) err.classList.add('show');
+          valid = false;
+        } else {
+          el.classList.remove('error');
+          if (err) err.classList.remove('show');
+        }
+      });
+      return valid;
+    }
+
+    // Clear errors on input
+    ['fullName','phone','address','district'].forEach(id => {
+      document.getElementById(id).addEventListener('input', function() {
+        this.classList.remove('error');
+        const err = document.getElementById(id + '-error');
+        if (err) err.classList.remove('show');
+      });
+    });
+
+    // ── Generate order ID
+    function genOrderId() {
+      return 'TQF-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substr(2,4).toUpperCase();
+    }
+
+    // ── Place order
+    async function placeOrder() {
+      if (!validate()) {
+        document.querySelector('.billing-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
+      const btn = document.getElementById('placeOrderBtn');
+      btn.classList.add('loading');
+      btn.disabled = true;
+
+      const orderId  = genOrderId();
+      const district = document.getElementById('district').value;
+      const shipping = DHAKA_INSIDE.includes(district) ? '৳ 60 (Inside Dhaka)' : '৳ 120 (Outside Dhaka)';
+
+      const orderData = {
+        orderId,
+        product:  'The Quiet Field — Hardcover Edition',
+        price:    500,
+        shipping: shippingCost,
+        total:    BASE_PRICE + shippingCost,
+        customer: {
+          name:     document.getElementById('fullName').value.trim(),
+          phone:    document.getElementById('phone').value.trim(),
+          address:  document.getElementById('address').value.trim(),
+          district: district,
+          upazila:  document.getElementById('upazila').value.trim(),
+          notes:    document.getElementById('notes').value.trim(),
+        },
+        paymentMethod: 'Cash on Delivery',
+        status:    'pending',
+        createdAt: window._serverTimestamp ? window._serverTimestamp() : new Date().toISOString(),
+      };
+
+      try {
+        if (window._db && window._addDoc && window._collection) {
+          await window._addDoc(window._collection(window._db, 'orders'), orderData);
+          console.log('✅ Order saved to Firestore');
+        } else {
+          // Firebase not configured yet — log to console for testing
+          console.log('📦 Order (Firebase not configured):', orderData);
+        }
+
+        // Show success
+        document.getElementById('orderIdDisplay').textContent = 'Order ID: ' + orderId;
+        document.getElementById('successModal').classList.add('show');
+        document.body.style.overflow = 'hidden';
+      } catch (err) {
+        console.error('Firebase error:', err);
+        alert('Something went wrong. Please try again or contact us directly.');
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      }
+    }
+
+    // Expose to onclick
+    window.placeOrder = placeOrder;
+  </script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About — The Quiet Field</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --soil: #2b1d0e; --earth: #4a3520; --wheat: #c8a96e; --straw: #e8d5a3; --sage: #7a8c6e; --fog: #f2ede4; --ink: #1a1208; --cream: #faf6ee; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--soil); overflow-x: hidden; }
+    /* ─── NAVBAR ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 0 3rem;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+    nav.scrolled { background: var(--ink); box-shadow: 0 2px 30px rgba(0,0,0,0.3); }
+    .nav-brand { font-family: 'Playfair Display', serif; font-size: 1rem; font-style: italic; letter-spacing: 0.04em; color: var(--cream); text-decoration: none; opacity: 0.95; z-index: 1001; }
+    .nav-links { display: flex; align-items: center; gap: 2.5rem; list-style: none; }
+    .nav-links a { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cream); text-decoration: none; position: relative; padding-bottom: 3px; opacity: 0.85; transition: opacity 0.3s; }
+    .nav-links a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: var(--wheat); transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+    .nav-links a:hover { opacity: 1; }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links a.active { opacity: 1; }
+    .nav-links a.active::after { width: 100%; }
+    .nav-hamburger { display: none; flex-direction: column; justify-content: center; align-items: center; width: 40px; height: 40px; background: none; border: none; cursor: pointer; z-index: 1001; gap: 5px; padding: 4px; }
+    .nav-hamburger span { display: block; width: 22px; height: 1.5px; background: var(--cream); transition: transform 0.35s ease, opacity 0.25s ease; transform-origin: center; }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+    .nav-drawer { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--ink); z-index: 999; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+    .nav-drawer.open { opacity: 1; pointer-events: all; }
+    .nav-drawer a { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--straw); text-decoration: none; position: relative; padding-bottom: 4px; transition: color 0.3s; }
+    .nav-drawer a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: var(--wheat); transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+    .nav-drawer a:hover { color: var(--wheat); }
+    .nav-drawer a:hover::after { width: 100%; }
+    @media(max-width: 768px) {
+      nav { padding: 0 1.2rem; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      .nav-drawer { display: flex; }
+    }
+
+
+    .page-hero { min-height: 50vh; background: var(--ink); display: flex; align-items: flex-end; padding: 0 8vw 5rem; position: relative; overflow: hidden; }
+    .page-hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 80% 50%, rgba(122,140,110,0.12) 0%, transparent 50%), radial-gradient(ellipse at 20% 30%, rgba(200,169,110,0.08) 0%, transparent 40%); }
+    .page-hero-content { position: relative; z-index: 2; }
+    .page-hero-label { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--wheat); margin-bottom: 1.2rem; opacity: 0.8; }
+    .page-hero-title { font-family: 'Playfair Display', serif; font-size: clamp(3rem, 7vw, 7rem); font-weight: 900; color: var(--straw); line-height: 0.95; margin-bottom: 1.2rem; }
+    .page-hero-title em { font-style: italic; color: var(--wheat); }
+    .page-hero-sub { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.2rem; color: rgba(232,213,163,0.6); max-width: 520px; line-height: 1.6; }
+
+    .content-section { padding: 6rem 8vw; }
+    .content-section.fog { background: var(--fog); }
+
+    .section-label { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--sage); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+    .section-label::after { content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--sage); }
+
+    h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 700; color: var(--soil); margin-bottom: 1.5rem; line-height: 1.2; }
+    h2 em { font-style: italic; color: var(--earth); }
+    p { font-size: 1rem; line-height: 1.9; color: var(--earth); margin-bottom: 1.2rem; }
+
+    .author-section { display: grid; grid-template-columns: 1fr 1.4fr; gap: 6rem; align-items: start; }
+    .author-portrait { position: sticky; top: 100px; }
+    .portrait-frame { width: 100%; aspect-ratio: 3/4; background: linear-gradient(145deg, var(--earth) 0%, var(--soil) 100%); position: relative; overflow: hidden; max-width: 360px; }
+    .portrait-frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 50%, rgba(43,29,14,0.75)); }
+    .portrait-name { position: absolute; bottom: 1.5rem; left: 1.5rem; z-index: 2; }
+    .portrait-name h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--straw); margin-bottom: 0.2rem; }
+    .portrait-name p { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--wheat); margin: 0; }
+    .portrait-pattern { position: absolute; inset: 0; background-image: repeating-linear-gradient(45deg, rgba(200,169,110,0.04) 0, rgba(200,169,110,0.04) 1px, transparent 0, transparent 50%); background-size: 12px 12px; }
+
+    .author-bio h2 { margin-bottom: 0.5rem; }
+    .author-bio .subtitle { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--wheat); margin-bottom: 2.5rem; }
+
+    .works-list { margin-top: 2.5rem; }
+    .work-item { border-top: 1px solid rgba(74,53,32,0.15); padding: 1.5rem 0; display: flex; gap: 2rem; align-items: start; }
+    .work-year { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em; color: var(--wheat); padding-top: 0.25rem; min-width: 3.5rem; }
+    .work-title { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.05rem; color: var(--soil); margin-bottom: 0.3rem; }
+    .work-desc { font-size: 0.88rem; color: var(--earth); margin: 0; line-height: 1.65; }
+
+    .press-section { background: var(--soil); padding: 6rem 8vw; }
+    .press-section .section-label { color: rgba(200,169,110,0.6); }
+    .press-section .section-label::after { background: rgba(200,169,110,0.3); }
+    .press-section h2 { color: var(--straw); }
+    .press-section h2 em { color: var(--wheat); }
+    .press-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; margin-top: 3rem; }
+    .press-card { border: 1px solid rgba(200,169,110,0.2); padding: 2.5rem 2rem; }
+    .press-quote { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1rem; color: var(--straw); line-height: 1.7; margin-bottom: 1.2rem; }
+    .press-source { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--wheat); opacity: 0.6; }
+
+    footer { background: var(--ink); padding: 4rem 8vw 2.5rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 2rem; }
+    .footer-brand { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--straw); }
+    .footer-brand em { color: var(--wheat); }
+    .footer-copy { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.15em; color: rgba(200,169,110,0.4); text-transform: uppercase; }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media(max-width: 768px) {
+      .author-section { grid-template-columns: 1fr; }
+      .author-portrait { position: static; }
+      .press-grid { grid-template-columns: 1fr; }
+      nav { padding: 0 1.2rem; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      .nav-drawer { display: flex; }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE DRAWER -->
+  <div class="nav-drawer" id="navDrawer">
+    <a href="read.html" onclick="closeDrawer()">Read a Little</a>
+    <a href="future.html" onclick="closeDrawer()">The Future</a>
+    <a href="about.html" onclick="closeDrawer()">About</a>
+    <a href="checkout.html" onclick="closeDrawer()" style="color:var(--wheat)!important">Buy the Book</a>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav id="navbar">
+    <a href="index.html" class="nav-brand">The Quiet Field</a>
+    <ul class="nav-links">
+      <li><a href="read.html">Read a Little</a></li>
+      <li><a href="future.html">The Future</a></li>
+      <li><a href="about.html" class="active">About</a></li>
+      <li><a href="checkout.html" style="background:var(--wheat);color:var(--ink)!important;padding:0.45rem 1.1rem;opacity:1">Buy the Book</a></li>
+    </ul>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="page-hero-content">
+      <p class="page-hero-label">The Author</p>
+      <h1 class="page-hero-title">কৃষিবিদ মো:<br><em>ইমরান</em> হোসেন</h1>
+      <p class="page-hero-sub">Lecturer & Head of Agriculture Department, Adamjee Cantonment College — and the mind behind এগ্রি মাস্টার.</p>
+    </div>
+  </div>
+
+  <section class="content-section">
+    <div class="author-section">
+      <div class="author-portrait reveal">
+        <div class="portrait-frame">
+          <img src="Author.jpeg" alt="কৃষিবিদ মো: ইমরান হোসেন" style="width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0;"/>
+          <div class="portrait-pattern" style="position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;"></div>
+          <div class="portrait-name">
+            <h3>কৃষিবিদ মো: ইমরান হোসেন</h3>
+            <p>Adamjee Cantonment College</p>
+          </div>
+        </div>
+      </div>
+      <div class="author-bio reveal">
+        <p class="section-label">Biography</p>
+        <h2>A teacher who <em>lives the subject</em></h2>
+        <div class="subtitle">Lecturer & Head of Agriculture Dept · Adamjee Cantonment College</div>
+        <p>কৃষিবিদ মো: ইমরান হোসেন আদমজী ক্যান্টনমেন্ট কলেজের কৃষি বিভাগের বিভাগীয় প্রধান ও প্রভাষক হিসেবে কর্মরত আছেন। কৃষি বিজ্ঞানের প্রতি তাঁর গভীর আগ্রহ এবং শিক্ষার্থীদের প্রতি আন্তরিক নিষ্ঠা তাঁকে কলেজে অত্যন্ত জনপ্রিয় করে তুলেছে।</p>
+        <p>তিনি বিশেষভাবে এনটিআরসিএ, বিসিএস (কৃষি), স্কুল ও কলেজ শিক্ষক নিয়োগ পরীক্ষার প্রার্থীদের জন্য পাঠ্যক্রম প্রস্তুতিতে দীর্ঘদিন ধরে কাজ করে আসছেন। তাঁর ক্লাসনোট ও সংক্ষিপ্ত সারসংক্ষেপ শিক্ষার্থীদের মধ্যে ব্যাপক সাড়া ফেলেছে।</p>
+        <p><em>এগ্রি মাস্টার</em> তাঁর সেই সকল বছরের পাঠদান অভিজ্ঞতার ফসল — একটি সম্পূর্ণ, নির্ভরযোগ্য এবং পরীক্ষামুখী গাইড যা প্রতিটি কৃষি পরীক্ষার্থীর প্রস্তুতিকে আরও শক্তিশালী করে তুলবে।</p>
+
+        <div class="works-list">
+          <p class="section-label" style="margin-top: 2.5rem;">Book Highlights</p>
+          <div class="work-item reveal">
+            <div class="work-year">✦ 01</div>
+            <div>
+              <div class="work-title">সম্পূর্ণ কৃষি সিলেবাস কভারেজ</div>
+              <p class="work-desc">অফিশিয়াল সিলেবাসের প্রতিটি টপিক গভীরভাবে ব্যাখ্যা করা হয়েছে — কোনো অধ্যায় বাদ নেই।</p>
+            </div>
+          </div>
+          <div class="work-item reveal">
+            <div class="work-year">✦ 02</div>
+            <div>
+              <div class="work-title">MCQ, লিখিত ও ভাইভা প্রস্তুতি</div>
+              <p class="work-desc">তিনটি পরীক্ষার ধরনের জন্য আলাদা আলাদা প্রস্তুতি — একটি বইয়েই সব।</p>
+            </div>
+          </div>
+          <div class="work-item reveal">
+            <div class="work-year">✦ 03</div>
+            <div>
+              <div class="work-title">পূর্ববর্তী প্রশ্ন বিশ্লেষণ</div>
+              <p class="work-desc">বিগত বছরের প্রশ্নপত্র বিশ্লেষণ করে গুরুত্বপূর্ণ টপিক চিহ্নিত করা হয়েছে।</p>
+            </div>
+          </div>
+          <div class="work-item reveal">
+            <div class="work-year">✦ 04</div>
+            <div>
+              <div class="work-title">সংক্ষিপ্ত নোট ও স্মার্ট টেকনিক</div>
+              <p class="work-desc">দ্রুত মুখস্থ করার কৌশল, মেমোনিক ও সারসংক্ষেপ নোট প্রতিটি অধ্যায়ে।</p>
+            </div>
+          </div>
+          <div class="work-item reveal">
+            <div class="work-year">✦ 05</div>
+            <div>
+              <div class="work-title">অনুশীলনের জন্য মডেল টেস্ট</div>
+              <p class="work-desc">পূর্ণাঙ্গ মডেল টেস্ট যা আসল পরীক্ষার পরিবেশ অনুকরণ করে — আত্মবিশ্বাস তৈরির জন্য আদর্শ।</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="press-section">
+    <p class="section-label reveal">Contact & Connect</p>
+    <h2 class="reveal">Get in touch with the <em>author</em></h2>
+    <div class="press-grid">
+      <div class="press-card reveal">
+        <div class="press-quote" style="font-style:normal;font-size:0.95rem;">📞 Phone / WhatsApp</div>
+        <div class="press-source" style="margin-top:0.8rem;font-size:0.85rem;letter-spacing:0.05em;">
+          <a href="tel:01737940688" style="color:var(--wheat);text-decoration:none;">01737940688</a>
+        </div>
+      </div>
+      <div class="press-card reveal">
+        <div class="press-quote" style="font-style:normal;font-size:0.95rem;">📘 Facebook Group</div>
+        <div class="press-source" style="margin-top:0.8rem;font-size:0.8rem;letter-spacing:0.03em;">
+          <a href="https://facebook.com/groups/426078837022808/" target="_blank" rel="noopener" style="color:var(--wheat);text-decoration:none;">Join the Study Community →</a>
+        </div>
+      </div>
+      <div class="press-card reveal">
+        <div class="press-quote" style="font-style:normal;font-size:0.95rem;">🏫 Institution</div>
+        <div class="press-source" style="margin-top:0.8rem;font-size:0.8rem;letter-spacing:0.03em;color:rgba(232,213,163,0.6);">Adamjee Cantonment College<br>Agriculture Department</div>
+      </div>
+      <div class="press-card reveal" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1rem;">
+        <div class="press-quote" style="font-style:italic;font-size:1rem;">"The right preparation makes the difference between passing and topping."</div>
+        <a href="checkout.html" style="display:inline-block;background:var(--wheat);color:var(--ink);padding:0.8rem 1.8rem;font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.18em;text-transform:uppercase;text-decoration:none;margin-top:0.5rem;transition:background 0.3s;">Order Your Copy</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-left" style="display:flex;flex-direction:column;gap:1.2rem;">
+      <div class="footer-brand">এগ্রি <em>মাস্টার</em></div>
+      <div style="display:flex;flex-direction:column;gap:0.65rem;">
+        <a href="tel:01737940688" style="display:flex;align-items:center;gap:0.65rem;font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;color:rgba(200,169,110,0.75);text-decoration:none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.5 2 2 0 0 1 3.6 1.37h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16.92z"/></svg>
+          01737940688
+        </a>
+        <a href="https://facebook.com/groups/426078837022808/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:0.65rem;font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;color:rgba(200,169,110,0.75);text-decoration:none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          Facebook Group
+        </a>
+      </div>
+    </div>
+    <div style="font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.12em;color:rgba(200,169,110,0.3);text-transform:uppercase;text-align:right;line-height:1.8;align-self:flex-end;">© 2025 কৃষিবিদ মো: ইমরান হোসেন<br>Adamjee Cantonment College</div>
+  </footer>
+
+  <script>
+
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 60); });
+    const hamburger = document.getElementById('hamburger');
+    const drawer = document.getElementById('navDrawer');
+    function closeDrawer() { hamburger.classList.remove('open'); drawer.classList.remove('open'); document.body.style.overflow = ''; }
+    hamburger.addEventListener('click', () => { const isOpen = hamburger.classList.toggle('open'); drawer.classList.toggle('open', isOpen); document.body.style.overflow = isOpen ? 'hidden' : ''; });
+    const revealEls = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(entries => { entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); }, { threshold: 0.1 });
+    revealEls.forEach(el => obs.observe(el));
+
+  </script>
+</body>
+</html>

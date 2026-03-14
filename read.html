@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Read a Little — The Quiet Field</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --soil: #2b1d0e; --earth: #4a3520; --wheat: #c8a96e;
+      --straw: #e8d5a3; --sage: #7a8c6e; --fog: #f2ede4;
+      --ink: #1a1208; --cream: #faf6ee;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--soil); overflow-x: hidden; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 0 3rem; height: 70px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: transparent;
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+    nav.scrolled { background: var(--ink); box-shadow: 0 2px 30px rgba(0,0,0,0.3); }
+    .nav-brand { font-family: 'Playfair Display', serif; font-size: 1rem; font-style: italic; color: var(--cream); text-decoration: none; opacity: 0.95; z-index: 1001; }
+    .nav-links { display: flex; align-items: center; gap: 2.5rem; list-style: none; }
+    .nav-links a { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cream); text-decoration: none; position: relative; padding-bottom: 3px; opacity: 0.85; transition: opacity 0.3s; }
+    .nav-links a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: var(--wheat); transition: width 0.35s cubic-bezier(0.4,0,0.2,1); }
+    .nav-links a:hover { opacity: 1; }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links a.active { opacity: 1; }
+    .nav-links a.active::after { width: 100%; }
+    .nav-buy-btn { background: var(--wheat) !important; color: var(--ink) !important; padding: 0.45rem 1.1rem !important; opacity: 1 !important; transition: background 0.3s !important; }
+    .nav-buy-btn::after { display: none !important; }
+    .nav-buy-btn:hover { background: var(--straw) !important; }
+    .nav-hamburger { display: none; flex-direction: column; justify-content: center; align-items: center; width: 40px; height: 40px; background: none; border: none; cursor: pointer; z-index: 1001; gap: 5px; padding: 4px; }
+    .nav-hamburger span { display: block; width: 22px; height: 1.5px; background: var(--cream); transition: transform 0.35s ease, opacity 0.25s ease; transform-origin: center; }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+    .nav-drawer { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--ink); z-index: 999; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+    .nav-drawer.open { opacity: 1; pointer-events: all; }
+    .nav-drawer a { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--straw); text-decoration: none; position: relative; padding-bottom: 4px; transition: color 0.3s; }
+    .nav-drawer a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: var(--wheat); transition: width 0.35s cubic-bezier(0.4,0,0.2,1); }
+    .nav-drawer a:hover { color: var(--wheat); }
+    .nav-drawer a:hover::after { width: 100%; }
+    .drawer-buy { color: var(--wheat) !important; font-size: 1.6rem !important; }
+
+    /* ── PAGE HERO ── */
+    .page-hero {
+      min-height: 42vh;
+      background: var(--soil);
+      display: flex; align-items: flex-end;
+      padding: 0 8vw 4rem;
+      position: relative; overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 60%, rgba(200,169,110,0.1) 0%, transparent 55%),
+        linear-gradient(155deg, #1a1208 0%, #2b1d0e 55%, #3d2a15 100%);
+    }
+    .page-hero-content { position: relative; z-index: 2; }
+    .page-hero-label {
+      font-family: 'DM Mono', monospace; font-size: 0.65rem;
+      letter-spacing: 0.35em; text-transform: uppercase;
+      color: var(--wheat); margin-bottom: 1rem; opacity: 0.85;
+    }
+    .page-hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 6.5vw, 6rem);
+      font-weight: 900; color: var(--straw); line-height: 0.95;
+      margin-bottom: 1.2rem;
+    }
+    .page-hero-title em { font-style: italic; color: var(--wheat); }
+    .page-hero-sub {
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: 1.1rem; color: rgba(232,213,163,0.6);
+      max-width: 560px; line-height: 1.65;
+    }
+
+    /* ── INTRO STRIP ── */
+    .intro-strip {
+      background: var(--fog);
+      padding: 3rem 8vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(74,53,32,0.1);
+    }
+    .intro-strip-text {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--earth);
+      max-width: 600px;
+      line-height: 1.7;
+    }
+    .intro-strip-text strong { font-style: normal; color: var(--soil); }
+    .intro-buy-btn {
+      display: inline-block;
+      font-family: 'DM Mono', monospace; font-size: 0.7rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--ink); background: var(--wheat);
+      padding: 0.9rem 2rem; text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.3s, transform 0.25s;
+      flex-shrink: 0;
+    }
+    .intro-buy-btn:hover { background: var(--straw); transform: translateY(-2px); }
+
+    /* ── PDF VIEWER ── */
+    .pdf-section {
+      padding: 3rem 4vw 5rem;
+      background: var(--cream);
+    }
+    .pdf-label {
+      font-family: 'DM Mono', monospace; font-size: 0.62rem;
+      letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--sage); margin-bottom: 1.2rem;
+      padding: 0 2vw;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .pdf-label::after { content: ''; flex: 1; max-width: 50px; height: 1px; background: var(--sage); }
+
+    .pdf-wrapper {
+      background: var(--ink);
+      border: 1px solid rgba(200,169,110,0.15);
+      padding: 6px;
+      box-shadow: 0 12px 50px rgba(43,29,14,0.18);
+    }
+
+    .pdf-embed {
+      width: 100%;
+      height: 82vh;
+      min-height: 500px;
+      border: none;
+      display: block;
+      background: #fff;
+    }
+
+    /* Fallback for mobile (iframe doesn't work great on iOS) */
+    .pdf-fallback {
+      display: none;
+      background: var(--fog);
+      border: 1px solid rgba(74,53,32,0.12);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .pdf-fallback p {
+      font-size: 0.95rem; line-height: 1.75; color: var(--earth);
+      margin-bottom: 1.5rem;
+    }
+    .pdf-fallback a {
+      display: inline-block;
+      font-family: 'DM Mono', monospace; font-size: 0.7rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--ink); background: var(--wheat);
+      padding: 0.9rem 2rem; text-decoration: none;
+      transition: background 0.3s;
+    }
+    .pdf-fallback a:hover { background: var(--straw); }
+
+    /* ── CTA BAND ── */
+    .cta-band {
+      background: var(--soil);
+      padding: 5rem 8vw;
+      text-align: center;
+    }
+    .cta-band h2 {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+      color: var(--straw); margin-bottom: 1rem;
+    }
+    .cta-band p { font-size: 0.95rem; color: rgba(232,213,163,0.6); max-width: 480px; margin: 0 auto 2.5rem; line-height: 1.8; }
+    .cta-band-btn {
+      display: inline-block;
+      font-family: 'DM Mono', monospace; font-size: 0.72rem;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--ink); background: var(--wheat);
+      padding: 1.1rem 2.8rem; text-decoration: none;
+      transition: background 0.3s, transform 0.25s;
+    }
+    .cta-band-btn:hover { background: var(--straw); transform: translateY(-2px); }
+
+    /* ── FOOTER ── */
+    footer { background: var(--ink); padding: 3.5rem 8vw 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
+    .footer-brand { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--straw); }
+    .footer-brand em { color: var(--wheat); }
+    .footer-copy { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; color: rgba(200,169,110,0.4); text-transform: uppercase; }
+
+    /* ── MOBILE ── */
+    @media(max-width: 768px) {
+      nav { padding: 0 1.2rem; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      .nav-drawer { display: flex; }
+
+      .page-hero { padding: 0 6vw 3.5rem; min-height: 38vh; }
+      .intro-strip { padding: 2.5rem 5vw; flex-direction: column; align-items: flex-start; }
+      .pdf-section { padding: 2rem 3vw 4rem; }
+      .pdf-embed { height: 65vh; min-height: 400px; }
+      .cta-band { padding: 4rem 6vw; }
+      footer { flex-direction: column; align-items: flex-start; padding: 2.5rem 5vw 1.5rem; }
+    }
+
+    @media(max-width: 480px) {
+      /* On very small screens show fallback download link instead of embed */
+      .pdf-wrapper { display: none; }
+      .pdf-fallback { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE DRAWER -->
+  <div class="nav-drawer" id="navDrawer">
+    <a href="read.html" onclick="closeDrawer()">Read a Little</a>
+    <a href="future.html" onclick="closeDrawer()">The Future</a>
+    <a href="about.html" onclick="closeDrawer()">About</a>
+    <a href="checkout.html" onclick="closeDrawer()" class="drawer-buy">Buy the Book</a>
+  </div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="index.html" class="nav-brand">The Quiet Field</a>
+    <ul class="nav-links">
+      <li><a href="read.html" class="active">Read a Little</a></li>
+      <li><a href="future.html">The Future</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="checkout.html" class="nav-buy-btn">Buy the Book</a></li>
+    </ul>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <div class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="page-hero-content">
+      <p class="page-hero-label">Sample Reading</p>
+      <h1 class="page-hero-title">Read a <em>Little</em><br>Bit First</h1>
+      <p class="page-hero-sub">A free excerpt from The Quiet Field — dive into the ideas before you commit to the whole journey.</p>
+    </div>
+  </div>
+
+  <!-- INTRO STRIP -->
+  <div class="intro-strip">
+    <p class="intro-strip-text">
+      <strong>Lecture 6</strong> — a sample chapter covering pest science, soil chemistry, and the foundations of agricultural ecology. This is the kind of rigorous, accessible knowledge that fills every page of <em>The Quiet Field</em>.
+    </p>
+    <a href="checkout.html" class="intro-buy-btn">Buy the Full Book →</a>
+  </div>
+
+  <!-- PDF VIEWER -->
+  <div class="pdf-section">
+    <p class="pdf-label">Sample Chapter</p>
+
+    <div class="pdf-wrapper">
+      <iframe
+        class="pdf-embed"
+        src="Lecture6.pdf"
+        title="The Quiet Field — Sample Chapter (Lecture 6)"
+      ></iframe>
+    </div>
+
+    <!-- Shown only on very small screens that can't render iframe PDFs -->
+    <div class="pdf-fallback">
+      <p>Your device doesn't support inline PDF viewing.<br>Tap below to open the sample chapter directly.</p>
+      <a href="Lecture6.pdf" target="_blank">Open Sample Chapter ↗</a>
+    </div>
+  </div>
+
+  <!-- CTA BAND -->
+  <div class="cta-band">
+    <h2>"This is just the beginning."</h2>
+    <p>The full book spans ten thousand years of agricultural history across three parts and hundreds of pages. Don't stop at the sample.</p>
+    <a href="checkout.html" class="cta-band-btn">Order Your Copy — Cash on Delivery</a>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">The <em>Quiet</em> Field</div>
+    <div class="footer-copy">© 2025 কৃষিবিদ মো: ইমরান হোসেন — All rights reserved</div>
+  </footer>
+
+  <script>
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 60); });
+    const hamburger = document.getElementById('hamburger');
+    const drawer = document.getElementById('navDrawer');
+    function closeDrawer() { hamburger.classList.remove('open'); drawer.classList.remove('open'); document.body.style.overflow = ''; }
+    hamburger.addEventListener('click', () => {
+      const isOpen = hamburger.classList.toggle('open');
+      drawer.classList.toggle('open', isOpen);
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    });
+  </script>
+</body>
+</html>
